@@ -430,10 +430,10 @@ void Esp32Device::get_info(JsonDocument& doc)
 
 void Esp32Device::get_sensors(JsonDocument& doc)
 {
-#if defined(CONFIG_IDF_TARGET_ESP32)
-    JsonObject sensor        = doc.createNestedObject(F("ESP32"));
-    uint32_t temp            = (temprature_sens_read() - 32) * 100 / 1.8;
-    sensor[F("Temperature")] = serialized(String(1.0f * temp / 100, 2));
+#if defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32S2)
+    JsonObject sensor          = doc.createNestedObject(String(ESP.getChipModel()));
+    float  temp          = temperatureRead();
+    sensor[F("Temperature")] = serialized(String(temp, 2));
 #endif
 }
 
