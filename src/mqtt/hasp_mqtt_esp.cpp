@@ -173,6 +173,7 @@ int mqtt_send_state(const char* subtopic, const char* payload, bool retain)
     // tmp_topic += MQTT_TOPIC_STATE;
     // tmp_topic += "/";
     tmp_topic += subtopic;
+    LOG_INFO(TAG_MQTT_PUB, F("** by JG mqtt_send_state %s = %s"), subtopic, payload);
 
     return mqttPublish(tmp_topic.c_str(), payload, retain);
 }
@@ -224,6 +225,7 @@ void mqtt_process_topic_payload(const char* topic, const char* payload, unsigned
 {
     if(gui_acquire(pdMS_TO_TICKS(30))) {
         mqttLoop(); // First empty the MQTT queue
+        LOG_TRACE(TAG_MQTT, "** by JG mqtt_process_topic_payload");   
         LOG_TRACE(TAG_MQTT_RCV, F("%s = %s"), topic, payload);
         dispatch_topic_payload(topic, payload, length > 0, TAG_MQTT);
         gui_release();

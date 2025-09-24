@@ -57,6 +57,7 @@ void dispatch_state_subtopic(const char* subtopic, const char* payload)
 #else
 
 #if HASP_USE_MQTT > 0
+     LOG_INFO(TAG_MQTT_PUB, F("** by JG 'dispatch_state_subtopic' %s = %s"), subtopic, payload);
     switch(mqtt_send_state(subtopic, payload)) {
         case MQTT_ERR_OK:
             LOG_TRACE(TAG_MQTT_PUB, F("%s => %s"), subtopic, payload);
@@ -430,6 +431,7 @@ static void dispatch_simple_text_command(const char* cmnd, uint8_t source)
     }
 }
 
+// by JG hier evt update von "state" durchführen
 // Strip command/config prefix from the topic and process the payload
 void dispatch_topic_payload(const char* topic, const char* payload, bool update, uint8_t source)
 {
@@ -439,14 +441,14 @@ void dispatch_topic_payload(const char* topic, const char* payload, bool update,
     }
 
     if(topic == strstr_P(topic, PSTR(MQTT_TOPIC_COMMAND "/"))) { // startsWith command/
-        topic += 8u;
+        topic += 8u; // size of 'command/' string
         dispatch_command(topic, (char*)payload, update, source);
         return;
     }
 
 #if HASP_USE_CONFIG > 0
     if(topic == strstr_P(topic, PSTR("config/"))) { // startsWith config/
-        topic += 7u;
+        topic += 7u; // size of 'config/' string
         dispatch_config(topic, (char*)payload, source);
         return;
     }
@@ -459,7 +461,6 @@ void dispatch_topic_payload(const char* topic, const char* payload, bool update,
         return;
     }
 #endif
-
     dispatch_command(topic, (char*)payload, update, source); // dispatch as is
 }
 
@@ -474,7 +475,6 @@ void dispatch_topic_payload(const char* topic, const char* payload, bool update,
 //     memcpy_P(topic, PSTR("output"), 7);
 //     dispatch_state_subtopic(topic, payload);
 // }
-
 #if HASP_USE_CONFIG > 0
 // Get or Set a part of the config.json file
 void dispatch_config(const char* topic, const char* payload, uint8_t source)

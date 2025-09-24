@@ -2650,6 +2650,8 @@ void hasp_process_obj_attribute(lv_obj_t* obj, const char* attribute, const char
     // unsigned long start = millis();
     if(!obj) return;
 
+    LOG_INFO(TAG_ATTR, F("** by JG 'hasp_process_obj_attribute' attribute:%s payload:%s"), attribute, payload);
+
     lv_color_t color;
     int32_t val;
     char temp_buffer[128]     = "";                       // buffer to hold return strings

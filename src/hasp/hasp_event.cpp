@@ -197,11 +197,12 @@ void event_timer_clock(lv_task_t* task)
      } else */
     strftime(buffer, sizeof(buffer), data->templ, timeinfo);
 
-    // LOG_VERBOSE(TAG_EVENT, "event_timer_clock called with user %d:%d:%d", timeinfo->tm_hour, timeinfo->tm_min,
-    //             timeinfo->tm_sec);
+    //LOG_INFO(TAG_EVENT, "event_timer_clock called with user %d:%d:%d", timeinfo->tm_hour, timeinfo->tm_min, timeinfo->tm_sec);
 
     char* cur_text = lv_label_get_text(data->obj);
     if(!cur_text || !strcmp(buffer, cur_text)) return; // No change
+    
+    //LOG_INFO(TAG_EVENT, "** by JG: find time template cur_text:%s", cur_text);
     lv_label_set_text(data->obj, buffer);
 }
 
@@ -537,7 +538,10 @@ void generic_event_handler(lv_obj_t* obj, lv_event_t event)
         char eventname[8];
         Parser::get_event_name(last_value_sent, eventname, sizeof(eventname));
         script_event_handler(eventname, action);
-    } else {
+    } 
+    // raibisch by JG: send event even with defined action (important for MQTT updates)
+    //else 
+    {
         char data[512];
         {
             char eventname[8];
@@ -832,8 +836,19 @@ void slider_event_handler(lv_obj_t* obj, lv_event_t event)
     last_obj_sent   = obj;
     event_object_val_event(obj, hasp_event_id, val);
 
+    // raibisch by JG: hack for 'action' for slider 
+    LOG_INFO(TAG_EVENT, F("** by JG 'slider_event_handler' event-id:%d val:%d"), hasp_event_id , val);
+    if(const char* action = my_obj_get_action(obj)) 
+    {
+        char eventname[8];
+        Parser::get_event_name(hasp_event_id, eventname, sizeof(eventname));
+        script_event_handler(eventname, action);
+    } 
+    // end raibisch hack for 'action'
+
     if(obj->user_data.groupid && (hasp_event_id == HASP_EVENT_CHANGED || hasp_event_id == HASP_EVENT_UP) && min != max)
         event_update_group(obj->user_data.groupid, obj, !!val, val, min, max);
+    
 }
 
 /**
