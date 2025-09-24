@@ -431,7 +431,7 @@ static void dispatch_simple_text_command(const char* cmnd, uint8_t source)
     }
 }
 
-// by JG hier evt update von "state" durchführen
+// by JG: hier evt update von "state" durchführen
 // Strip command/config prefix from the topic and process the payload
 void dispatch_topic_payload(const char* topic, const char* payload, bool update, uint8_t source)
 {
@@ -460,6 +460,7 @@ void dispatch_topic_payload(const char* topic, const char* payload, bool update,
         custom_topic_payload(topic, (char*)payload, source);
         return;
     }
+    // by JG todo: neue function evt doch hier einbauen
 #endif
     dispatch_command(topic, (char*)payload, update, source); // dispatch as is
 }

@@ -1,0 +1,297 @@
+/* MIT License - Copyright (c) 2019-2024 Francis Van Roie
+   For full license information read the LICENSE file in the project folder */
+
+// USAGE: - Copy this file and rename it to my_custom.cpp
+//        - Change false to true on line 9
+
+#include "hasplib.h"
+
+#if defined(HASP_USE_CUSTOM) && HASP_USE_CUSTOM > 0 && true // <-- set this to true in your code
+
+#include "hasp_debug.h"
+
+
+
+#define DEF_SLIDER_HEATOFFSET_PAGE  1
+#define DEF_SLIDER_HEATOFFSET_ID    7
+
+#define DEF_LABEL_TEMP_ROOM_PAGE  1
+#define DEF_LABEL_TEMP_ROOM_ID   12
+
+#define DEF_LABEL_WW_PAGE         2
+#define DEF_LABEL_TEMP_WW_ID      12
+#define DEF_LABEL_EXTRA_WW_ID     23
+
+#define DEF_LABEL_LUXWORKINGMODE_PAGE    0
+#define DEF_LABEL_LUXWORKINGMODE_ID     110
+
+// by JG
+#define DEF_EXTERNAL_TOPIC_SHELLY_HTG "shellies/shellyhtg3-wohnzimmer/status/temperature:0"
+
+String sExternalPayload = "00.0";
+bool update = true;
+
+static LuxModbusSHI luxshi;
+
+/// @brief process data from external payload
+/// @param text 
+void custom_external_process_payload(const char* text)
+{   
+    // Raumtemp. von Shelly HTG3 über MQTT
+    lv_obj_t* extValObj = hasp_find_obj_from_page_id(DEF_LABEL_TEMP_ROOM_PAGE, DEF_LABEL_TEMP_ROOM_ID);
+    if(!extValObj) 
+    {
+      //return; // object doesn't exist
+    }
+    else
+    {
+      lv_label_set_text(extValObj, text); // set Label Text
+    }
+    
+}
+
+void custom_setup()
+{
+    // Initialization code here
+    sExternalPayload.reserve(80); // protect for stack fragmentation
+    //LOG_VERBOSE(TAG_CUSTOM, "** by JG: custom_setup: %s", DEF_EXTERNAL_TOPIC_SHELLY_HTG);
+    luxshi.init("192.168.2.101"); // ** by JG: init Luxtronik SHI over Modbus-TCP
+}
+
+void custom_loop()
+{
+    // Non-blocking code here, this should execute very fast!
+}
+
+// Snippet-IDEE um Text-Color zu ändern
+/*
+   lv_color32_t c;
+                if(Parser::haspPayloadToColor(payload, c))
+                    lv_obj_set_style_local_text_color(obj, part, state, lv_color_make(c.ch.red, c.ch.green, c.ch.blue));
+            } else {
+                attr_out_color(obj, attr, lv_obj_get_style_text_color(obj, part));
+            }
+
+*/
+
+
+
+// by JG
+/// @brief MQTT publish actual UI data ...because no automatic offset at change !?!
+void custom_send_mqtt_updates()
+{
+    // Heat-Offset
+    lv_obj_t* extValObj = hasp_find_obj_from_page_id(DEF_SLIDER_HEATOFFSET_PAGE, DEF_SLIDER_HEATOFFSET_ID);
+    if(!extValObj) 
+    {
+      return; // object doesn't exist
+    }
+    int16_t _valHeatOffset =  lv_slider_get_value(extValObj);
+
+
+    extValObj = hasp_find_obj_from_page_id(DEF_LABEL_TEMP_ROOM_PAGE, DEF_LABEL_TEMP_ROOM_ID);
+    if(!extValObj) 
+    {
+      return; // object doesn't exist
+    }
+    const char* _sTempRoom =  lv_label_get_text(extValObj);
+    
+    extValObj = hasp_find_obj_from_page_id(DEF_LABEL_WW_PAGE, DEF_LABEL_EXTRA_WW_ID);
+    if(!extValObj) 
+    {
+      return; // object doesn't exist
+    }
+    String _sExtraWW = lv_label_get_text(extValObj);
+    if (_sExtraWW.indexOf("EIN") > 1)
+    {
+      _sExtraWW = "1";
+    }
+    else
+    {
+      _sExtraWW = "0";
+    }
+
+    char _payload[80];
+    //sprintf(_payload, "{\"tempOffset\":%d,\"tempRoom\":%s}", _valHeatOffset,_sTempRoom);
+    sprintf(_payload, "{\"tempOffset\":%d,\"tempRoom\":%s,\"extraWW\":%s}", _valHeatOffset,_sTempRoom, _sExtraWW);
+    //LOG_VERBOSE(TAG_CUSTOM, "luxValues: %s",_payload);
+
+    dispatch_state_subtopic("luxValues", _payload);
+}
+
+void custom_every_second()
+{
+    if (update)
+    {
+      update = false;
+      custom_external_process_payload(sExternalPayload.c_str());
+    }
+}
+
+
+#define DEF_LABEL_INFO_PAGE        3
+
+#define DEF_LABEL_INFO_WW_ID       11
+#define DEF_LABEL_INFO_VL_ID       21
+#define DEF_LABEL_INFO_RLIST_ID    31
+#define DEF_LABEL_INFO_PWRIN_ID    41
+#define DEF_LABEL_INFO_HEIZOFFS_ID 51
+
+#define DEF_LABEL_INFO_WW_EXTRA_ID 101
+#define DEF_LABEL_INFO_TEMPOUT_ID  111
+#define DEF_LABEL_INFO_RLSOLL_ID   121
+#define DEF_LABEL_INFO_PWROUT_ID   131
+#define DEF_LABEL_INFO_PCSET_ID    141
+
+
+
+/// @brief  by JG: read Luxtronik SHI Data ans set in UI
+void luxshi_update()
+{
+    const char* textUI = "--------";
+    luxshi.poll();
+    lv_obj_t* extValObj = hasp_find_obj_from_page_id(DEF_LABEL_LUXWORKINGMODE_PAGE, DEF_LABEL_LUXWORKINGMODE_ID);
+    if(extValObj) 
+    {
+     uint16_t wm = luxshi.getNumWorkingMode();
+     switch (wm)
+     {
+       case 0:
+           textUI = "\uE438";  // Heizung 
+         break;
+       case 1:
+            textUI = "\uE9A0"; // WW
+        break;
+       case 3:
+             textUI = "evu";
+        break;
+       case 4:
+            textUI = "\uE717";  // Abtauen
+        break;
+       case 5:
+         textUI = "\uE425";     // Aus
+       default:
+         textUI = "\uE425";     // Aus
+        break;
+     }
+     lv_label_set_text(extValObj, textUI); // set Label Text
+    }
+
+    extValObj = hasp_find_obj_from_page_id(DEF_LABEL_WW_PAGE, DEF_LABEL_TEMP_WW_ID);
+    if(extValObj) 
+    {
+       textUI = String(luxshi.getTempWWX10()/10.0, 1).c_str();  
+       lv_label_set_text(extValObj, textUI);
+    }
+
+    /*
+    // Info Page 3
+    // 1. Zeile
+    extValObj = hasp_find_obj_from_page_id(DEF_LABEL_INFO_PAGE, DEF_LABEL_INFO_WW_ID);
+    if(extValObj) 
+    {
+       textUI= String(luxshi.getTempWWX10()/10.0, 1).c_str();  
+       lv_label_set_text(extValObj, textUI);
+    }
+    extValObj = hasp_find_obj_from_page_id(DEF_LABEL_INFO_PAGE, DEF_LABEL_INFO_WW_EXTRA_ID);
+    if(extValObj) 
+    {
+       textUI = String(luxshi.getWWExtra()).c_str();
+       lv_label_set_text(extValObj, textUI);
+    }
+
+    // 2. Zeile
+    extValObj = hasp_find_obj_from_page_id(DEF_LABEL_INFO_PAGE, DEF_LABEL_INFO_VL_ID);
+    if(extValObj) 
+    {
+       textUI= String(luxshi.getVL_IstX10()/10.0, 1).c_str();  
+       lv_label_set_text(extValObj, textUI);
+    }
+    extValObj = hasp_find_obj_from_page_id(DEF_LABEL_INFO_PAGE, DEF_LABEL_INFO_TEMPOUT_ID);
+    if(extValObj) 
+    {
+       textUI= String(luxshi.getTempOutdoorX10()/10.0, 1).c_str();  
+       lv_label_set_text(extValObj, textUI);
+    }
+    
+    // 3. Zeile
+    extValObj = hasp_find_obj_from_page_id(DEF_LABEL_INFO_PAGE, DEF_LABEL_INFO_RLIST_ID);
+    if(extValObj) 
+    {
+       textUI = String(luxshi.getRL_IstX10()/10.0, 1).c_str();  
+       lv_label_set_text(extValObj, textUI);
+    }
+     // 4. Zeile
+    extValObj = hasp_find_obj_from_page_id(DEF_LABEL_INFO_PAGE, DEF_LABEL_INFO_RLSOLL_ID);
+    if(extValObj) 
+    {
+       textUI = String(luxshi.getRL_SollX10()/10.0, 1).c_str();  
+       lv_label_set_text(extValObj, textUI);
+    }
+
+    // 5. Zeile
+    extValObj = hasp_find_obj_from_page_id(DEF_LABEL_INFO_PAGE, DEF_LABEL_INFO_PWRIN_ID);
+    if(extValObj) 
+    {
+       textUI = String(luxshi.getPower_InX100()).c_str();  
+       lv_label_set_text(extValObj, textUI);
+    }
+    extValObj = hasp_find_obj_from_page_id(DEF_LABEL_INFO_PAGE, DEF_LABEL_INFO_PWROUT_ID);
+    if(extValObj) 
+    {
+       textUI = String(luxshi.getPower_OutX100()).c_str();  
+       lv_label_set_text(extValObj, textUI);
+    }
+    */
+
+}
+
+void custom_every_5seconds()
+{
+    custom_send_mqtt_updates(); // by JG
+    luxshi_update(); // by JG
+}
+
+bool custom_pin_in_use(uint8_t pin)
+{
+    // not usesd
+    return false;
+}
+
+void custom_get_sensors(JsonDocument& doc)
+{
+   // not used
+}
+
+void custom_topic_payload(const char* topic, const char* payload, uint8_t source){
+     
+}
+
+void custom_state_subtopic(const char* subtopic, const char* payload){
+    // not used
+}
+
+
+/// @brief  get the external topic
+/// @return sExternalTopic;
+String custom_external_topic()
+{  
+   return DEF_EXTERNAL_TOPIC_SHELLY_HTG;
+}
+
+/// @brief return the received topic and data
+/// @param topic 
+/// @param payload 
+void custom_external_payload(const char* topic, const char* payload)
+{
+    LOG_VERBOSE(TAG_CUSTOM, "** by JG topic: %s payload: %s", topic, payload);
+    String s = payload;
+    int x1 = s.indexOf("tC\":");
+    int x2 = s.indexOf(',', x1);
+    sExternalPayload = s.substring(x1+4,x2);
+    sExternalPayload += "°C";   
+    update = true;
+}
+
+
+#endif // HASP_USE_CUSTOM

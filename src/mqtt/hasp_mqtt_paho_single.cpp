@@ -137,7 +137,7 @@ static void mqtt_message_cb(char* topic, char* payload, size_t length)
         }
         return;
 #endif
-
+ 
     } else {
         // Other topic
         LOG_ERROR(TAG_MQTT, F(D_MQTT_INVALID_TOPIC));

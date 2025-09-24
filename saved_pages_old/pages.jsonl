@@ -1,0 +1,87 @@
+// letze Anderung: 23.09.20205
+
+// Page Navigation
+{"page":0, "comment": "for_all_pages"}
+// Uhrzeit:
+//{"id":4,"obj":"label","x":370,"y":0,"w":100,"h":40,"align":"right","text":"00:00", "template": "%H:%M", "click":0}
+{"id":4,"obj":"label",                               "x":370,"y":0,"w":100,"h":40,"text":"00:00", "text_color":"white", "align":"right", "template": "%H:%M"}
+// Waermepumpe Status:
+{"id":110,"obj":"label",                             "x":228,"y":0,"w":40,"h":40,                     "text":"\uE425","text_color":"red"}
+{"id":1,"obj":"btn","action":{"down": "page prev"},"x":10, "y":420,"w":80,"h":60,"bg_color":"#2C3E50","text":"\uE141","text_color":"#FFFFFF","radius":8,"border_side":0,"text_font":32}
+{"id":2,"obj":"btn","action":{"down": "page back"},"x":200,"y":420,"w":80,"h":60,"bg_color":"#2C3E50","text":"\uE2DC","text_color":"#FFFFFF","radius":8,"border_side":0,"text_font":32}
+{"id":3,"obj":"btn","action":{"down": "page next"},"x":390,"y":420,"w":80,"h":60,"bg_color":"#2C3E50","text":"\uE142","text_color":"#FFFFFF","radius":8,"border_side":0,"text_font":32}
+
+{"page":1,"id":0,"prev":3}
+{"page":3,"id":0,"next":1}
+
+{"page": 1}
+{"id":01, "obj":"label","x":0,"y":0,  "w":120, "h":40,"align":"left","text":"Heizung", "click":0}
+
+{"id":12 ,"obj":"label" ,"x":20,  "y":60,  "w":200,"h":80,"align":"center","radius":32,"border_color":"#1f87e8","border_width":6,"text":"--.-","pad_top":21,"pad_right":10,"pad_left":10,"pad_bottom":21, "click":1}
+{"id":120,"obj":"label" ,"x":20,  "y":140,  "w":200,"h":20,"align":"center", "text":"Raum-Temp. Ist", "text_font":16}
+{"id":13 ,"obj":"label" ,"x":258, "y":60,  "w":200,"h":80,"align":"center","radius":32,"border_color":"#1f87e8","border_width":6,"text":"21.0","pad_top":21,"pad_right":10,"pad_left":10,"pad_bottom":21, "click":1}
+{"id":130,"obj":"label" ,"x":258,  "y":140,  "w":200,"h":20,"align":"center", "text":"Raum-Temp. Soll", "text_font":16}
+
+{"id":6,"obj":"label", "x":100,"y":310,"w":300,"h":40, "align":"center","text": "Heizung [+/-]:"}
+
+{"id":7,"obj":"slider","x":20,"y":200,"w":440,"h":40, "min":-2,"max":2,"click":0}
+{"id":15,"obj":"btn","x":000,"y":255,"w":60,"h":60,"text_color":"blue",    "text":"-2", "action":{"hold":"run /offset_m2.cmd"}}
+{"id":16,"obj":"btn","x":104,"y":255,"w":60,"h":60,"text_color":"#00F0F0", "text":"-1", "action":{"hold":"run /offset_m1.cmd"}}
+{"id":17,"obj":"btn","x":209,"y":255,"w":60,"h":60,"text_color":"white",  "text":" 0 ", "action":{"hold":"run /offset_00.cmd"}}
+{"id":18,"obj":"btn","x":317,"y":255,"w":60,"h":60,"text_color":"orange", "text":"+1",  "action":{"hold":"run /offset_p1.cmd"}}
+{"id":19,"obj":"btn","x":420,"y":255,"w":60,"h":60,"text_color":"red",    "text":"+2",  "action":{"hold":"run /offset_p2.cmd"}}
+
+
+{"page": 2}
+{"id":20,"obj":"label","x":0,  "y":0,"w":180,"h":40,"align":"left","text":"Warmwasser", "click":0}
+//{"id":21,"obj":"label","x":370,"y":0,"w":100,"h":40,"align":"right","text":"00:00", "template": "%H:%M", "click":0}
+//{"id":22,"obj":"label" ,"x":20, "y":60,  "w":460,"h":80,"align":"center","radius":32,"border_color":"#1f87e8","border_width":6,"text":"--.-","pad_top":21,"pad_right":190,"pad_left":190,"pad_bottom":21}
+
+{"id":12 ,"obj":"label" ,"x":20,  "y":60,  "w":200,"h":80,"align":"center","radius":32,"border_color":"#1f87e8","border_width":6,"text":"--.-","pad_top":21,"pad_right":10,"pad_left":10,"pad_bottom":21, "click":1}
+{"id":120,"obj":"label" ,"x":20,  "y":140,  "w":200,"h":20,"align":"center", "text":"Warmwasser Ist", "text_font":16}
+{"id":13 ,"obj":"label" ,"x":258, "y":60,  "w":200,"h":80,"align":"center","radius":32,"border_color":"#1f87e8","border_width":6,"text":"40.0","pad_top":21,"pad_right":10,"pad_left":10,"pad_bottom":21, "click":1}
+{"id":130,"obj":"label" ,"x":258,  "y":140,  "w":200,"h":20,"align":"center", "text":"Warmwasser Soll", "text_font":16}
+
+{"id":23,"obj":"label","x":0,"y":180,"w":480,"h":40,"align":"center","text_color":"#FF0000","text":"    ", "click":0}
+//{"id":24,"obj":"btn",  "x":0,"y":200,"w":480,"h":60,"text": "extra-Warmwasser" ,"action": {"down": "p2b22.text  EIN"}}
+{"id":24,"obj":"btn",  "x":0,"y":255,"w":480,"h":60,"text": "extra-Warmwasser" ,"action": {"hold": "run /ww_ein.cmd"}}
+//{"obj":"btn","id":29,"x":165,"y":0,"w":30,"h":40,"text_font":"2","text":"\uE50F","text_color":"red","bg_opa":0,"border_width":0}
+
+
+{"page": 3}
+{"id":1,"obj":"label","x":0,"y":000,"w":120,"align":"left","text":"Info:", "click":0}
+//{"id":31,"obj":"label","x":370,"y":0,"w":100,"h":40,"align":"right","text":"00:00", "template": "%H:%M", "click":0}
+
+{"id":10,"obj":"label","x":0,  "y":60,"w":100,"align":"left", "text":"WW-Ex","click":0}
+{"id":11,"obj":"label","x":100,"y":60,"w":120,"align":"left", "text":"----","click":0}
+
+{"id":20,"obj":"label","x":0,  "y":100,"w":100,"align":"left","text":"VL ", "click":0}
+{"id":21,"obj":"label","x":100,"y":100,"w":120,"align":"left","text":"----", "click":0}
+
+{"id":30,"obj":"label","x":0  ,"y":140,"w":100,"align":"left","text":"RL ", "click":0}
+{"id":31,"obj":"label","x":100,"y":140,"w":120,"align":"left","text":"----", "click":0}
+
+{"id":40,"obj":"label","x":0,"y":180,"w":100,"align":"left","text":"PWR", "click":0}
+{"id":41,"obj":"label","x":100,"y":180,"w":120,"align":"left","text":"----", "click":0}
+
+{"id":50,"obj":"label","x":00,"y":300,"w":80,"text":"IP :", "click":0}
+{"id":51,"obj":"label","x":80,"y":300,"w":190,"text":"%ip%", "click":0}
+
+
+{"page":4,"comment":"Backlight"}
+{"id":1,"obj":"label","x":5,"y":5,"w":230,"h":25,"text":"Backlight","align":"center"}
+{"id":10,"obj":"btn","x":20,"y":40,"w":90,"h":75,"text":"10%","action":{"up":"backlight {'state':'on','brightness':26}"}}
+{"id":11,"obj":"btn","x":130,"y":40,"w":90,"h":75,"text":"40%","action":{"up":"backlight {'state':'on','brightness':103}"}}
+{"id":12,"obj":"btn","x":20,"y":122,"w":90,"h":75,"text":"70%","action":{"up":"backlight {'state':'on','brightness':179}"}}
+{"id":13,"obj":"btn","x":130,"y":122,"w":90,"h":75,"text":"100%","action":{"up":"backlight {'state':'on','brightness':255}"}}
+{"id":14,"obj":"btn","x":20,"y":205,"w":200,"h":75,"text":"Off","action":{"up":"backlight {'state':'off'}"}}
+
+
+{"page":5,"comment":"Moodlight"}
+{"id":1,"obj":"label","x":5,"y":5,"w":230,"h":25,"text":"Moodlight","align":"center"}
+{"id":10,"obj":"btn","x":20,"y":40,"w":90,"h":75,"text":"Red","action":{"up":"moodlight {'state':'on','brightness':255,'color':'red'}","hold":"moodlight {'state':'on','brightness':255,'color':'maroon'}"}}
+{"id":11,"obj":"btn","x":20,"y":122,"w":90,"h":75,"text":"Green","action":{"up":"moodlight {'state':'on','brightness':255,'color':'green'}","hold":"moodlight {'state':'on','brightness':255,'color':'lime'}"}}
+{"id":12,"obj":"btn","x":20,"y":205,"w":90,"h":75,"text":"Blue","action":{"up":"moodlight {'state':'on','brightness':255,'color':'blue'}","hold":"moodlight {'state':'on','brightness':255,'color':'cyan'}"}}
+{"id":13,"obj":"btn","x":130,"y":40,"w":90,"h":75,"text":"Yellow","action":{"up":"moodlight {'state':'on','brightness':255,'color':'yellow'}","hold":"moodlight {'state':'on','brightness':255,'color':'orange'}"}}
+{"id":14,"obj":"btn","x":130,"y":122,"w":90,"h":75,"text":"Purple","action":{"up":"moodlight {'state':'on','brightness':255,'color':'purple'}","hold":"moodlight {'state':'on','brightness':255,'color':'magenta'}"}}
+{"id":15,"obj":"btn","x":130,"y":205,"w":90,"h":75,"text":"Off","action":{"up":"moodlight {'state':'off'}","hold":"moodlight {'state':'on','brightness':255,'color':'white'}"}}

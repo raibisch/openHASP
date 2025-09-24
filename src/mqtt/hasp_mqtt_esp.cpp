@@ -260,13 +260,25 @@ static void mqtt_message_cb(const char* topic, byte* payload, unsigned int lengt
         }
         return;
 #endif
+
     } else if(topic == strstr(topic, mqttHassLwtTopic.c_str())) { // startsWith mqttGroupCommandTopic
         String state = String((const char*)payload);
         state.toLowerCase();
         LOG_VERBOSE(TAG_MQTT, "Home Automation System: %s", state);
         return;
+    } 
 
-    } else {
+    // by JG
+#ifdef HASP_USE_CUSTOM
+   else if(topic == strstr_P(topic, custom_external_topic().c_str())) { 
+    // by JG: todo maby do nothing and handle in 'mqtt_process_topic_payload'
+    custom_external_payload(topic, (char*)payload);
+    return;
+   }  
+#endif
+
+     
+    else {
         LOG_ERROR(TAG_MQTT, F(D_MQTT_INVALID_TOPIC ": %s"), topic); // Other topic
         return;
     }
@@ -377,6 +389,16 @@ void onMqttConnect(esp_mqtt_client_handle_t client)
     String subtopic = F(MQTT_TOPIC_CUSTOM "/#");
     mqttSubscribeTo(mqttGroupCommandTopic + subtopic);
     mqttSubscribeTo(mqttNodeCommandTopic + subtopic);
+    
+    // by JG:
+    //char topic[64];
+    //snprintf(topic, sizeof(topic), PSTR("shellies/status/temperature:0"));
+    if (custom_external_topic().length() > 0)
+    {
+        //LOG_INFO(TAG_MQTT, "** by JG --> mqttSubscribeTo(custom_external_topic()): '%s'", custom_external_topic().c_str());
+        mqttSubscribeTo(custom_external_topic());    
+    }
+   
 #endif
 
     /* Home Assistant auto-configuration */

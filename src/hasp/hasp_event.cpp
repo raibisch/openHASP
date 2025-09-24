@@ -541,6 +541,7 @@ void generic_event_handler(lv_obj_t* obj, lv_event_t event)
     } 
     // raibisch by JG: send event even with defined action (important for MQTT updates)
     //else 
+    else
     {
         char data[512];
         {
