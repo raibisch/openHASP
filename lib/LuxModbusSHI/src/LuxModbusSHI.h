@@ -155,6 +155,7 @@ class LuxModbusSHI: private ModbusTCPClient
 
   int16_t getTempOutdoorX10() {return _temp_outdoor;};  
   int16_t getTempWWX10()      {return _temp_ww;};
+  int16_t getTempWWSollX10()  {return _temp_ww_soll;};
 
   int16_t getPower_InX100()    {return _power_in;};  // Watt * 100
   int16_t getPower_OutX100()   {return _power_out;}; // Watt * 100

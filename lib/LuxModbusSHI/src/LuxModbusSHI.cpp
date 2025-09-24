@@ -31,6 +31,7 @@ void LuxModbusSHI::readSHIValues()
 {  // Input-Register (read)
    _temp_outdoor = inputRegisterRead(SHI_MODBUS_INPUT::SHI_TEMP_OUTDOOR);
    _temp_ww      = inputRegisterRead(SHI_MODBUS_INPUT::SHI_TEMP_WW);
+   _temp_ww_soll = inputRegisterRead(SHI_MODBUS_INPUT::SHI_TEMP_WW_SOLL);
    _power_out    = inputRegisterRead(SHI_MODBUS_INPUT::SHI_PWR_HEAT_OUT);
    _power_in     = inputRegisterRead(SHI_MODBUS_INPUT::SHI_PWR_ELECT_IN);
    _workingmode  = inputRegisterRead(SHI_MODBUS_INPUT::SHI_WORKINGMODE);
